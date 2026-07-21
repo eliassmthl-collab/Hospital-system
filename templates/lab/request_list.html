@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Laboratory Requests{% endblock %}
+{% block content %}
+<h1>Laboratory Requests</h1>
+
+<div class="panel">
+  <div style="margin-bottom:16px; display:flex; gap:8px;">
+    <a href="{{ url_for('lab.request_list', status='pending') }}" class="btn btn-{{ 'primary' if status_filter=='pending' else 'secondary' }} btn-sm">Pending</a>
+    <a href="{{ url_for('lab.request_list', status='in_progress') }}" class="btn btn-{{ 'primary' if status_filter=='in_progress' else 'secondary' }} btn-sm">In Progress</a>
+    <a href="{{ url_for('lab.request_list', status='completed') }}" class="btn btn-{{ 'primary' if status_filter=='completed' else 'secondary' }} btn-sm">Completed</a>
+    <a href="{{ url_for('lab.request_list', status='all') }}" class="btn btn-{{ 'primary' if status_filter=='all' else 'secondary' }} btn-sm">All</a>
+  </div>
+
+  {% if requests %}
+  <table>
+    <thead><tr><th>Patient</th><th>Test</th><th>Priority</th><th>Status</th><th>Requested By</th><th>Date</th><th></th></tr></thead>
+    <tbody>
+    {% for req in requests %}
+      <tr>
+        <td>{{ req.patient.full_name }}</td>
+        <td>{{ req.test_name }}</td>
+        <td><span class="badge badge-{{ req.priority }}">{{ req.priority|title }}</span></td>
+        <td><span class="badge badge-{{ req.status }}">{{ req.status.replace('_',' ')|title }}</span></td>
+        <td class="text-muted">{{ req.requested_by.full_name if req.requested_by else '—' }}</td>
+        <td class="text-muted text-sm">{{ req.requested_at.strftime('%d %b, %H:%M') }}</td>
+        <td><a href="{{ url_for('lab.request_detail', request_id=req.id) }}" class="btn btn-secondary btn-sm">Open</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><p>No lab requests in this category.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Billing Dashboard{% endblock %}
+{% block content %}
+<div class="section-title">
+  <h1>Billing Dashboard</h1>
+  <a href="{{ url_for('billing.create_bill') }}" class="btn btn-primary">Generate Bill</a>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-value">₦{{ "{:,.0f}".format(daily_revenue) }}</div><div class="stat-label">Today's Revenue</div></div>
+  <div class="stat-card"><div class="stat-value">{{ payments_today }}</div><div class="stat-label">Payments Today</div></div>
+  <div class="stat-card {% if unpaid_bills %}alert{% endif %}"><div class="stat-value">{{ unpaid_bills|length }}</div><div class="stat-label">Outstanding Bills</div></div>
+</div>
+
+<div class="panel">
+  <div class="panel-header"><h2>Outstanding Bills</h2><a href="{{ url_for('billing.reports') }}" class="text-sm">Financial reports →</a></div>
+  {% if unpaid_bills %}
+  <table>
+    <thead><tr><th>Invoice</th><th>Patient</th><th>Total</th><th>Balance</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for bill in unpaid_bills %}
+      <tr>
+        <td class="mono">{{ bill.invoice_number }}</td>
+        <td>{{ bill.patient.full_name }}</td>
+        <td>₦{{ "{:,.2f}".format(bill.total_amount) }}</td>
+        <td>₦{{ "{:,.2f}".format(bill.balance) }}</td>
+        <td><span class="badge badge-{{ bill.status }}">{{ bill.status|title }}</span></td>
+        <td><a href="{{ url_for('billing.bill_detail', bill_id=bill.id) }}" class="btn btn-primary btn-sm">Manage</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><p>No outstanding bills.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

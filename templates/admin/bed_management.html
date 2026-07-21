@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Bed Management{% endblock %}
+{% block content %}
+<h1>Bed Management</h1>
+
+<div class="form-grid">
+  <div class="panel">
+    <h2>Add Bed</h2>
+    <form method="POST">
+      <div class="form-field"><label>Ward</label><input type="text" name="ward" placeholder="Male Ward, ICU, Maternity…" required></div>
+      <div class="form-field"><label>Bed Number</label><input type="text" name="bed_number" placeholder="B-01" required></div>
+      <button type="submit" class="btn btn-primary btn-sm">Add Bed</button>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2>Bed Status</h2>
+    {% if beds %}
+    <table>
+      <thead><tr><th>Ward</th><th>Bed</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for bed in beds %}
+        <tr>
+          <td>{{ bed.ward }}</td>
+          <td class="mono">{{ bed.bed_number }}</td>
+          <td>{% if bed.is_occupied %}<span class="badge badge-emergency">Occupied</span>{% else %}<span class="badge badge-completed">Available</span>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state"><p>No beds configured yet.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

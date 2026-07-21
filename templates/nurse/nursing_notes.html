@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Nursing Notes — {{ patient.full_name }}{% endblock %}
+{% block content %}
+<h1>Nursing Notes — {{ patient.full_name }}</h1>
+<p class="text-muted mono text-sm" style="margin-top:-14px;">{{ patient.hospital_id }}</p>
+
+<div class="form-grid">
+  <div class="panel">
+    <h2>Add Note</h2>
+    <form method="POST">
+      <div class="form-field">
+        <label>Patient Condition</label>
+        <select name="patient_condition">
+          <option value="stable">Stable</option>
+          <option value="improving">Improving</option>
+          <option value="deteriorating">Deteriorating</option>
+          <option value="critical">Critical</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Note</label>
+        <textarea name="note" rows="4" placeholder="Ward observations, condition updates…" required></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Save Note</button>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2>Note History</h2>
+    {% if notes %}
+    <table>
+      <tbody>
+      {% for n in notes %}
+        <tr>
+          <td class="text-sm text-muted" style="white-space:nowrap;">{{ n.created_at.strftime('%d %b, %H:%M') }}</td>
+          <td>
+            <span class="badge badge-{{ 'completed' if n.patient_condition in ['stable','improving'] else 'emergency' }}">{{ n.patient_condition|title }}</span>
+            <div class="text-sm" style="margin-top:4px;">{{ n.note }}</div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state"><p>No nursing notes yet.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

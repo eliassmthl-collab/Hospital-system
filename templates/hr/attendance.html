@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Attendance{% endblock %}
+{% block content %}
+<h1>Attendance — {{ today.strftime('%d %B %Y') }}</h1>
+
+<div class="panel">
+  {% if records %}
+  <table>
+    <thead><tr><th>Staff</th><th>Clock In</th><th>Clock Out</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for r in records %}
+      <tr>
+        <td>{{ r.employee.user.full_name }}</td>
+        <td class="text-muted">{{ r.clock_in.strftime('%H:%M') if r.clock_in else '—' }}</td>
+        <td class="text-muted">{{ r.clock_out.strftime('%H:%M') if r.clock_out else '—' }}</td>
+        <td><span class="badge badge-{{ 'completed' if r.status == 'present' else 'emergency' }}">{{ r.status.replace('_',' ')|title }}</span></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><p>No attendance records for today yet.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Laboratory Dashboard{% endblock %}
+{% block content %}
+<h1>Laboratory Dashboard</h1>
+
+<div class="stat-grid">
+  <div class="stat-card {% if pending %}alert{% endif %}"><div class="stat-value">{{ pending|length }}</div><div class="stat-label">Pending Tests</div></div>
+  <div class="stat-card"><div class="stat-value">{{ in_progress|length }}</div><div class="stat-label">In Progress</div></div>
+  <div class="stat-card"><div class="stat-value">{{ completed_today }}</div><div class="stat-label">Completed Today</div></div>
+</div>
+
+<div class="panel">
+  <div class="panel-header"><h2>Pending Requests</h2><a href="{{ url_for('lab.request_list', status='all') }}" class="text-sm">View all →</a></div>
+  {% if pending %}
+  <table>
+    <thead><tr><th>Patient</th><th>Test</th><th>Priority</th><th>Requested By</th><th>Time</th><th></th></tr></thead>
+    <tbody>
+    {% for req in pending %}
+      <tr>
+        <td>{{ req.patient.full_name }}</td>
+        <td>{{ req.test_name }}</td>
+        <td><span class="badge badge-{{ req.priority }}">{{ req.priority|title }}</span></td>
+        <td class="text-muted">{{ req.requested_by.full_name if req.requested_by else '—' }}</td>
+        <td class="text-muted text-sm">{{ req.requested_at.strftime('%H:%M') }}</td>
+        <td><a href="{{ url_for('lab.request_detail', request_id=req.id) }}" class="btn btn-primary btn-sm">Process</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><p>No pending lab requests. New requests from doctors appear here automatically.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

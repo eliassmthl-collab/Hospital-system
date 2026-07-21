@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}{{ bill.invoice_number }}{% endblock %}
+{% block content %}
+<div class="section-title">
+  <div>
+    <h1 style="margin-bottom:2px;">{{ bill.invoice_number }}</h1>
+    <span class="text-muted">{{ bill.patient.full_name }} · <span class="mono text-sm">{{ bill.patient.hospital_id }}</span></span>
+  </div>
+  <span class="badge badge-{{ bill.status }}">{{ bill.status|title }}</span>
+</div>
+
+<div class="form-grid">
+  <div class="panel">
+    <h2>Charges</h2>
+    <table>
+      <tbody>
+        <tr><td class="text-muted">Consultation</td><td>₦{{ "{:,.2f}".format(bill.consultation_fee) }}</td></tr>
+        <tr><td class="text-muted">Laboratory</td><td>₦{{ "{:,.2f}".format(bill.lab_fee) }}</td></tr>
+        <tr><td class="text-muted">Drugs</td><td>₦{{ "{:,.2f}".format(bill.drug_fee) }}</td></tr>
+        <tr><td class="text-muted">Admission</td><td>₦{{ "{:,.2f}".format(bill.admission_fee) }}</td></tr>
+        <tr><td class="text-muted">Procedure</td><td>₦{{ "{:,.2f}".format(bill.procedure_fee) }}</td></tr>
+        <tr><td class="text-muted">Other</td><td>₦{{ "{:,.2f}".format(bill.other_fee) }}</td></tr>
+        <tr><td><strong>Total</strong></td><td><strong>₦{{ "{:,.2f}".format(bill.total_amount) }}</strong></td></tr>
+        <tr><td class="text-muted">Amount Paid</td><td>₦{{ "{:,.2f}".format(bill.amount_paid) }}</td></tr>
+        <tr><td><strong>Balance</strong></td><td><strong style="color:{% if bill.balance > 0 %}var(--red-600){% else %}var(--green-600){% endif %};">₦{{ "{:,.2f}".format(bill.balance) }}</strong></td></tr>
+      </tbody>
+    </table>
+    {% if bill.status == 'paid' %}
+    <a href="{{ url_for('billing.print_receipt', bill_id=bill.id) }}" target="_blank" class="btn btn-secondary btn-sm" style="margin-top:14px;">Print Receipt</a>
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <h2>Receive Payment</h2>
+    {% if bill.balance > 0 %}
+    <form method="POST" action="{{ url_for('billing.receive_payment', bill_id=bill.id) }}">
+      <div class="form-field">
+        <label>Amount (₦)</label>
+        <input type="number" step="0.01" name="amount" max="{{ bill.balance }}" value="{{ bill.balance }}" required>
+      </div>
+      <div class="form-field">
+        <label>Payment Method</label>
+        <select name="method">
+          <option value="cash">Cash</option>
+          <option value="pos">POS</option>
+          <option value="bank_transfer">Bank Transfer</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Reference / Note (optional)</label>
+        <input type="text" name="reference" placeholder="Transaction reference">
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Record Payment</button>
+    </form>
+    {% else %}
+    <p class="text-sm" style="color:var(--green-600);">This bill has been fully paid.</p>
+    {% endif %}
+
+    {% if bill.payments.all() %}
+    <h3 style="margin-top:20px;">Payment History</h3>
+    <table>
+      <tbody>
+      {% for p in bill.payments %}
+        <tr>
+          <td>₦{{ "{:,.2f}".format(p.amount) }}</td>
+          <td class="text-muted">{{ p.method.replace('_',' ')|title }}</td>
+          <td class="text-muted text-sm">{{ p.created_at.strftime('%d %b, %H:%M') }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

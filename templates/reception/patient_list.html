@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Patients{% endblock %}
+{% block content %}
+<div class="section-title">
+  <h1>Patients</h1>
+  {% if current_user.role in ['receptionist','admin','super_admin'] %}
+  <a href="{{ url_for('reception.register_patient') }}" class="btn btn-primary">Register New Patient</a>
+  {% endif %}
+</div>
+
+<div class="panel">
+  <form method="GET" style="margin-bottom:16px; display:flex; gap:10px;">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search by name, hospital ID, or phone…" style="flex:1;">
+    <button type="submit" class="btn btn-secondary">Search</button>
+  </form>
+
+  {% if patients %}
+  <table>
+    <thead><tr><th>Hospital ID</th><th>Name</th><th>Age / Gender</th><th>Phone</th><th>Registered</th><th></th></tr></thead>
+    <tbody>
+    {% for p in patients %}
+      <tr>
+        <td class="mono">{{ p.hospital_id }}</td>
+        <td>{{ p.full_name }}</td>
+        <td class="text-muted">{{ p.age if p.age is not none else '—' }} / {{ p.gender or '—' }}</td>
+        <td class="text-muted">{{ p.phone or '—' }}</td>
+        <td class="text-muted text-sm">{{ p.registered_at.strftime('%d %b %Y') }}</td>
+        <td>
+          <a href="{{ url_for('reception.patient_card', patient_id=p.id) }}" class="btn btn-secondary btn-sm">View</a>
+          {% if current_user.role == 'doctor' %}
+          <a href="{{ url_for('doctor.emr', patient_id=p.id) }}" class="btn btn-primary btn-sm">EMR</a>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><p>{% if query %}No patients found matching "{{ query }}".{% else %}No patients registered yet.{% endif %}</p></div>
+  {% endif %}
+</div>
+{% endblock %}

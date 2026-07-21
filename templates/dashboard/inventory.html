@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Inventory Dashboard{% endblock %}
+{% block content %}
+<div class="section-title">
+  <h1>Inventory Dashboard</h1>
+  <a href="{{ url_for('inventory.create_item') }}" class="btn btn-primary">Add Item</a>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-value">{{ items|length }}</div><div class="stat-label">Total Items Tracked</div></div>
+  <div class="stat-card {% if low_stock %}danger{% endif %}"><div class="stat-value">{{ low_stock|length }}</div><div class="stat-label">Low Stock Alerts</div></div>
+  <div class="stat-card {% if expiring %}alert{% endif %}"><div class="stat-value">{{ expiring|length }}</div><div class="stat-label">Expiring Soon</div></div>
+</div>
+
+<div class="panel">
+  <div class="panel-header"><h2>Inventory</h2><a href="{{ url_for('inventory.item_list') }}" class="text-sm">Manage all →</a></div>
+  {% if items %}
+  <table>
+    <thead><tr><th>Item</th><th>Category</th><th>Stock</th><th>Expiry</th><th></th></tr></thead>
+    <tbody>
+    {% for item in items[:15] %}
+      <tr>
+        <td>{{ item.name }}</td>
+        <td class="text-muted">{{ item.category|title }}</td>
+        <td>{{ item.quantity_in_stock }} {{ item.unit or '' }}{% if item.is_low_stock %} <span class="badge badge-out_of_stock">Low</span>{% endif %}</td>
+        <td class="text-muted">{{ item.expiry_date.strftime('%d %b %Y') if item.expiry_date else '—' }}{% if item.is_expiring_soon %} <span class="badge badge-pending">Soon</span>{% endif %}</td>
+        <td><a href="{{ url_for('inventory.item_history', item_id=item.id) }}" class="btn btn-secondary btn-sm">History</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><p>No inventory items yet.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}New Consultation — {{ patient.full_name }}{% endblock %}
+{% block content %}
+<h1>New Consultation — {{ patient.full_name }}</h1>
+<p class="text-muted mono text-sm" style="margin-top:-14px;">{{ patient.hospital_id }}</p>
+
+{% if patient.allergies %}
+<div class="panel" style="border-color:var(--red-600); background:var(--red-100); padding:14px 18px;">
+  <strong style="color:var(--red-600);">⚠ Allergies:</strong> {{ patient.allergies }}
+</div>
+{% endif %}
+
+<form method="POST">
+  <div class="panel" style="max-width:600px;">
+    <div class="form-field">
+      <label>Presenting Symptoms</label>
+      <textarea name="symptoms" rows="4" placeholder="What is the patient presenting with?"></textarea>
+    </div>
+    <div class="checkbox-field">
+      <input type="checkbox" id="is_emergency" name="is_emergency">
+      <label for="is_emergency" style="font-weight:500;">Mark as emergency case</label>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button type="submit" class="btn btn-primary">Open Consultation</button>
+    <a href="{{ url_for('doctor.emr', patient_id=patient.id) }}" class="btn btn-secondary">Cancel</a>
+  </div>
+</form>
+{% endblock %}

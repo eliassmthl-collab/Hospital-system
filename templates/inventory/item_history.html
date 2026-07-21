@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name }} — History{% endblock %}
+{% block content %}
+<h1>{{ item.name }} — Stock History</h1>
+<p class="text-muted" style="margin-top:-12px;">Current stock: {{ item.quantity_in_stock }} {{ item.unit or '' }}</p>
+
+<div class="panel">
+  {% if movements %}
+  <table>
+    <thead><tr><th>Type</th><th>Quantity</th><th>Reason</th><th>By</th><th>Date</th></tr></thead>
+    <tbody>
+    {% for m in movements %}
+      <tr>
+        <td><span class="badge badge-{{ 'completed' if m.movement_type == 'in' else 'emergency' }}">{{ m.movement_type|title }}</span></td>
+        <td>{{ m.quantity }}</td>
+        <td class="text-muted">{{ m.reason or '—' }}</td>
+        <td class="text-muted">{{ m.performed_by.full_name if m.performed_by else '—' }}</td>
+        <td class="text-muted text-sm">{{ m.created_at.strftime('%d %b %Y, %H:%M') }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><p>No stock movements recorded yet.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

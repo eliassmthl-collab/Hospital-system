@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ patient.full_name }}{% endblock %}
+{% block content %}
+<h1>Edit Patient — {{ patient.full_name }}</h1>
+<form method="POST">
+  <div class="panel">
+    <div class="form-grid">
+      <div class="form-field"><label>Full Name</label><input type="text" name="full_name" value="{{ patient.full_name }}" required></div>
+      <div class="form-field"><label>Phone</label><input type="tel" name="phone" value="{{ patient.phone or '' }}"></div>
+      <div class="form-field"><label>Email</label><input type="email" name="email" value="{{ patient.email or '' }}"></div>
+      <div class="form-field full"><label>Address</label><textarea name="address" rows="2">{{ patient.address or '' }}</textarea></div>
+      <div class="form-field"><label>Next of Kin</label><input type="text" name="next_of_kin_name" value="{{ patient.next_of_kin_name or '' }}"></div>
+      <div class="form-field"><label>Relationship</label><input type="text" name="next_of_kin_relationship" value="{{ patient.next_of_kin_relationship or '' }}"></div>
+      <div class="form-field"><label>NOK Phone</label><input type="tel" name="next_of_kin_phone" value="{{ patient.next_of_kin_phone or '' }}"></div>
+      <div class="form-field full"><label>Allergies</label><textarea name="allergies" rows="2">{{ patient.allergies or '' }}</textarea></div>
+      <div class="form-field full"><label>Chronic Illnesses</label><textarea name="chronic_illnesses" rows="2">{{ patient.chronic_illnesses or '' }}</textarea></div>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button type="submit" class="btn btn-primary">Save Changes</button>
+    <a href="{{ url_for('reception.patient_card', patient_id=patient.id) }}" class="btn btn-secondary">Cancel</a>
+  </div>
+</form>
+{% endblock %}

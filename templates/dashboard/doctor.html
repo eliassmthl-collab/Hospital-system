@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Doctor Dashboard{% endblock %}
+{% block content %}
+<h1>Doctor Dashboard</h1>
+<p class="text-muted" style="margin-top:-12px; margin-bottom:24px;">Dr. {{ current_user.full_name }}{% if current_user.specialty %} · {{ current_user.specialty }}{% endif %}</p>
+
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-value">{{ appointments|length }}</div><div class="stat-label">Today's Appointments</div></div>
+  <div class="stat-card"><div class="stat-value">{{ waiting|length }}</div><div class="stat-label">Waiting Patients</div></div>
+  <div class="stat-card {% if emergencies %}danger{% endif %}"><div class="stat-value">{{ emergencies|length }}</div><div class="stat-label">Emergency Patients</div></div>
+  <div class="stat-card"><div class="stat-value">{{ inpatients }}</div><div class="stat-label">In-Patients</div></div>
+</div>
+
+{% if emergencies %}
+<div class="panel" style="border-color:var(--red-600);">
+  <div class="panel-header"><h2 style="color:var(--red-600);">⚠ Emergency Cases</h2></div>
+  <table>
+    <tbody>
+    {% for e in emergencies %}
+      <tr>
+        <td><a href="{{ url_for('doctor.encounter_detail', encounter_id=e.id) }}">{{ e.patient.full_name }}</a></td>
+        <td class="text-muted">{{ e.symptoms or 'No symptoms recorded' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<div class="panel">
+  <div class="panel-header"><h2>Today's Appointments</h2><a href="{{ url_for('reception.patient_list') }}" class="text-sm">Search patients →</a></div>
+  {% if appointments %}
+  <table>
+    <thead><tr><th>Time</th><th>Patient</th><th>Reason</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for appt in appointments %}
+      <tr>
+        <td>{{ appt.scheduled_at.strftime('%H:%M') }}</td>
+        <td>{{ appt.patient.full_name }}</td>
+        <td class="text-muted">{{ appt.reason or '—' }}</td>
+        <td><span class="badge badge-{{ appt.status }}">{{ appt.status.replace('_',' ')|title }}</span></td>
+        <td>
+          {% if appt.status == 'checked_in' %}
+          <a href="{{ url_for('doctor.consult', patient_id=appt.patient_id, appointment_id=appt.id) }}" class="btn btn-primary btn-sm">Start Consultation</a>
+          {% else %}
+          <a href="{{ url_for('doctor.emr', patient_id=appt.patient_id) }}" class="btn btn-secondary btn-sm">View Record</a>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><p>No appointments scheduled for today.</p></div>
+  {% endif %}
+</div>
+
+<div class="panel">
+  <h2>Recent Consultations</h2>
+  {% if recent_consultations %}
+  <table>
+    <thead><tr><th>Patient</th><th>Diagnosis</th><th>Status</th><th>Date</th></tr></thead>
+    <tbody>
+    {% for enc in recent_consultations %}
+      <tr>
+        <td><a href="{{ url_for('doctor.encounter_detail', encounter_id=enc.id) }}">{{ enc.patient.full_name }}</a></td>
+        <td class="text-muted">{{ enc.diagnosis or 'Pending' }}</td>
+        <td><span class="badge badge-{{ enc.status }}">{{ enc.status|title }}</span></td>
+        <td class="text-muted text-sm">{{ enc.created_at.strftime('%d %b, %H:%M') }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><p>No consultations recorded yet.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

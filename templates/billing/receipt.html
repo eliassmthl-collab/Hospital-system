@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Receipt — {{ bill.invoice_number }}</title>
+<style>
+  body { font-family: 'IBM Plex Sans', sans-serif; margin: 0; padding: 20px; background: #f0f0f0; }
+  .receipt { width: 360px; background: white; border-radius: 10px; padding: 24px; margin: auto; border: 1px solid #ddd; }
+  .receipt h2 { color: #0F4C4C; margin: 0 0 2px 0; }
+  .receipt .invoice { font-family: monospace; color: #C17F3E; font-weight: bold; margin-bottom: 16px; }
+  .receipt table { width: 100%; font-size: 0.85rem; border-collapse: collapse; }
+  .receipt td { padding: 5px 0; border-bottom: 1px solid #eee; }
+  .receipt td.label { color: #777; }
+  .receipt .total-row td { font-weight: bold; border-top: 2px solid #0F4C4C; border-bottom: none; }
+  @media print { body { background: white; } }
+</style>
+</head>
+<body onload="window.print()">
+<div class="receipt">
+  <h2>MediCore Hospital</h2>
+  <p style="color:#777; font-size:0.8rem; margin-top:0;">Official Payment Receipt</p>
+  <div class="invoice">{{ bill.invoice_number }}</div>
+  <table>
+    <tr><td class="label">Patient</td><td>{{ bill.patient.full_name }}</td></tr>
+    <tr><td class="label">Hospital ID</td><td>{{ bill.patient.hospital_id }}</td></tr>
+    <tr><td class="label">Consultation</td><td>₦{{ "{:,.2f}".format(bill.consultation_fee) }}</td></tr>
+    <tr><td class="label">Laboratory</td><td>₦{{ "{:,.2f}".format(bill.lab_fee) }}</td></tr>
+    <tr><td class="label">Drugs</td><td>₦{{ "{:,.2f}".format(bill.drug_fee) }}</td></tr>
+    <tr><td class="label">Admission</td><td>₦{{ "{:,.2f}".format(bill.admission_fee) }}</td></tr>
+    <tr><td class="label">Procedure</td><td>₦{{ "{:,.2f}".format(bill.procedure_fee) }}</td></tr>
+    <tr><td class="label">Other</td><td>₦{{ "{:,.2f}".format(bill.other_fee) }}</td></tr>
+    <tr class="total-row"><td>Total Paid</td><td>₦{{ "{:,.2f}".format(bill.amount_paid) }}</td></tr>
+  </table>
+  <p style="font-size:0.75rem; color:#999; margin-top:16px;">Thank you. Please retain this receipt for your records.</p>
+</div>
+</body>
+</html>

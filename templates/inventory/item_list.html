@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Inventory{% endblock %}
+{% block content %}
+<div class="section-title">
+  <h1>Inventory</h1>
+  <a href="{{ url_for('inventory.create_item') }}" class="btn btn-primary">Add Item</a>
+</div>
+
+<div class="panel">
+  <div style="margin-bottom:16px; display:flex; gap:8px;">
+    <a href="{{ url_for('inventory.item_list', category='all') }}" class="btn btn-{{ 'primary' if category=='all' else 'secondary' }} btn-sm">All</a>
+    <a href="{{ url_for('inventory.item_list', category='medicine') }}" class="btn btn-{{ 'primary' if category=='medicine' else 'secondary' }} btn-sm">Medicines</a>
+    <a href="{{ url_for('inventory.item_list', category='reagent') }}" class="btn btn-{{ 'primary' if category=='reagent' else 'secondary' }} btn-sm">Reagents</a>
+    <a href="{{ url_for('inventory.item_list', category='consumable') }}" class="btn btn-{{ 'primary' if category=='consumable' else 'secondary' }} btn-sm">Consumables</a>
+    <a href="{{ url_for('inventory.item_list', category='ppe') }}" class="btn btn-{{ 'primary' if category=='ppe' else 'secondary' }} btn-sm">PPE</a>
+    <a href="{{ url_for('inventory.item_list', category='office') }}" class="btn btn-{{ 'primary' if category=='office' else 'secondary' }} btn-sm">Office</a>
+  </div>
+
+  {% if items %}
+  <table>
+    <thead><tr><th>Item</th><th>Category</th><th>Stock</th><th>Supplier</th><th>Expiry</th><th></th></tr></thead>
+    <tbody>
+    {% for item in items %}
+      <tr>
+        <td>{{ item.name }}</td>
+        <td class="text-muted">{{ item.category|title }}</td>
+        <td>{{ item.quantity_in_stock }} {{ item.unit or '' }}{% if item.is_low_stock %} <span class="badge badge-out_of_stock">Low</span>{% endif %}</td>
+        <td class="text-muted">{{ item.supplier or '—' }}</td>
+        <td class="text-muted">{{ item.expiry_date.strftime('%d %b %Y') if item.expiry_date else '—' }}{% if item.is_expiring_soon %} <span class="badge badge-pending">Soon</span>{% endif %}</td>
+        <td>
+          <form method="POST" action="{{ url_for('inventory.adjust_stock', item_id=item.id) }}" style="display:inline-flex; gap:4px;">
+            <input type="number" name="quantity" min="1" style="width:70px;" placeholder="Qty">
+            <select name="movement_type" style="width:80px;">
+              <option value="in">Stock In</option>
+              <option value="out">Stock Out</option>
+            </select>
+            <input type="hidden" name="reason" value="Manual adjustment">
+            <button type="submit" class="btn btn-secondary btn-sm">Apply</button>
+          </form>
+          <a href="{{ url_for('inventory.item_history', item_id=item.id) }}" class="btn btn-secondary btn-sm">History</a>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><p>No inventory items in this category.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

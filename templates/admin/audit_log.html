@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Audit Log{% endblock %}
+{% block content %}
+<h1>Audit Log</h1>
+<p class="text-muted" style="margin-top:-12px;">Every action performed in the system, for accountability and security.</p>
+
+<div class="panel">
+  {% if logs %}
+  <table>
+    <thead><tr><th>User</th><th>Action</th><th>Affected Record</th><th>IP Address</th><th>Timestamp</th></tr></thead>
+    <tbody>
+    {% for log in logs %}
+      <tr>
+        <td>{{ log.user_name }}</td>
+        <td class="text-muted">{{ log.action }}</td>
+        <td class="text-muted mono text-sm">{{ log.affected_record or '—' }}</td>
+        <td class="text-muted mono text-sm">{{ log.ip_address or '—' }}</td>
+        <td class="text-muted text-sm" style="white-space:nowrap;">{{ log.timestamp.strftime('%d %b %Y, %H:%M:%S') }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><p>No activity recorded yet.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

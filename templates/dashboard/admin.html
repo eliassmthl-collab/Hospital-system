@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Administrator Dashboard{% endblock %}
+{% block content %}
+<h1>Administrator Dashboard</h1>
+<p class="text-muted" style="margin-top:-12px; margin-bottom:24px;">Hospital-wide overview — {{ now.strftime('%A, %d %B %Y') }}</p>
+
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-value">{{ stats.patients_today }}</div><div class="stat-label">Patients Today</div></div>
+  <div class="stat-card"><div class="stat-value">{{ stats.patients_waiting }}</div><div class="stat-label">Patients Waiting</div></div>
+  <div class="stat-card"><div class="stat-value">{{ stats.admitted_patients }}</div><div class="stat-label">Admitted Patients</div></div>
+  <div class="stat-card"><div class="stat-value">{{ stats.available_beds }}/{{ stats.total_beds }}</div><div class="stat-label">Available Beds</div></div>
+  <div class="stat-card"><div class="stat-value">{{ stats.appointments_today }}</div><div class="stat-label">Today's Appointments</div></div>
+  <div class="stat-card"><div class="stat-value">{{ stats.doctors_on_duty }}</div><div class="stat-label">Doctors On Duty</div></div>
+  <div class="stat-card"><div class="stat-value">{{ stats.nurses_on_duty }}</div><div class="stat-label">Nurses On Duty</div></div>
+  <div class="stat-card {% if stats.pending_lab > 0 %}alert{% endif %}"><div class="stat-value">{{ stats.pending_lab }}</div><div class="stat-label">Pending Lab Requests</div></div>
+  <div class="stat-card {% if stats.pending_pharmacy > 0 %}alert{% endif %}"><div class="stat-value">{{ stats.pending_pharmacy }}</div><div class="stat-label">Pending Pharmacy Requests</div></div>
+  <div class="stat-card"><div class="stat-value">₦{{ "{:,.0f}".format(stats.daily_revenue) }}</div><div class="stat-label">Daily Revenue</div></div>
+  <div class="stat-card"><div class="stat-value">₦{{ "{:,.0f}".format(stats.monthly_revenue) }}</div><div class="stat-label">Monthly Revenue</div></div>
+  <div class="stat-card"><div class="stat-value">{{ stats.staff_total }}</div><div class="stat-label">Active Staff</div></div>
+  <div class="stat-card {% if stats.low_stock_count > 0 %}danger{% endif %}"><div class="stat-value">{{ stats.low_stock_count }}</div><div class="stat-label">Low Stock Alerts</div></div>
+</div>
+
+<div class="form-grid">
+  <div class="panel">
+    <div class="panel-header"><h2>Recent Activity</h2><a href="{{ url_for('admin.audit_log') }}" class="text-sm">View full log →</a></div>
+    {% if recent_activity %}
+    <table>
+      <tbody>
+      {% for entry in recent_activity %}
+        <tr>
+          <td>{{ entry.user_name }}</td>
+          <td class="text-muted">{{ entry.action }}</td>
+          <td class="text-muted text-sm" style="white-space:nowrap;">{{ entry.timestamp.strftime('%H:%M') }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state"><p>No activity recorded yet.</p></div>
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><h2>Low Stock Alerts</h2><a href="{{ url_for('inventory.item_list') }}" class="text-sm">View inventory →</a></div>
+    {% if low_stock_items %}
+    <table>
+      <tbody>
+      {% for item in low_stock_items %}
+        <tr>
+          <td>{{ item.name }}</td>
+          <td class="text-muted">{{ item.quantity_in_stock }} {{ item.unit or 'units' }} left</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state"><p>All stock levels are healthy.</p></div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Quick Actions</h2>
+  <div class="btn-row">
+    <a href="{{ url_for('hr.create_staff') }}" class="btn btn-primary">Create User</a>
+    <a href="{{ url_for('admin.user_list') }}" class="btn btn-secondary">Manage Users</a>
+    <a href="{{ url_for('analytics.overview') }}" class="btn btn-secondary">View Analytics</a>
+    <a href="{{ url_for('admin.bed_management') }}" class="btn btn-secondary">Manage Beds</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Staff Directory{% endblock %}
+{% block content %}
+<div class="section-title">
+  <h1>Staff Directory</h1>
+  <a href="{{ url_for('hr.create_staff') }}" class="btn btn-primary">Add Staff Member</a>
+</div>
+
+<div class="panel">
+  {% if staff %}
+  <table>
+    <thead><tr><th>Staff ID</th><th>Name</th><th>Role</th><th>Department</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for u in staff %}
+      <tr>
+        <td class="mono">{{ u.staff_id }}</td>
+        <td>{{ u.full_name }}</td>
+        <td class="text-muted">{{ u.role_label }}</td>
+        <td class="text-muted">{{ u.department or '—' }}</td>
+        <td>
+          {% if u.is_active %}<span class="badge badge-completed">Active</span>{% else %}<span class="badge badge-emergency">Disabled</span>{% endif %}
+        </td>
+        <td>
+          <form method="POST" action="{{ url_for('hr.toggle_active', user_id=u.id) }}" style="display:inline;">
+            <button type="submit" class="btn btn-secondary btn-sm">{{ 'Disable' if u.is_active else 'Enable' }}</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><p>No staff members yet.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

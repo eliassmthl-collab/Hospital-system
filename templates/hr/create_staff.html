@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Add Staff Member{% endblock %}
+{% block content %}
+<h1>Add Staff Member</h1>
+
+<form method="POST">
+  <div class="panel" style="max-width:600px;">
+    <div class="form-grid">
+      <div class="form-field"><label>Full Name *</label><input type="text" name="full_name" required></div>
+      <div class="form-field"><label>Email *</label><input type="email" name="email" required></div>
+      <div class="form-field"><label>Phone</label><input type="tel" name="phone"></div>
+      <div class="form-field">
+        <label>Role *</label>
+        <select name="role" required>
+          {% for role in roles %}
+          <option value="{{ role }}">{{ role_labels[role] }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-field"><label>Department</label><input type="text" name="department" placeholder="e.g. General Medicine, ICU…"></div>
+      <div class="form-field"><label>Specialty (Doctors only)</label><input type="text" name="specialty" placeholder="e.g. Pediatrics, Surgery…"></div>
+      <div class="form-field">
+        <label>Employment Type</label>
+        <select name="employment_type">
+          <option value="full_time">Full Time</option>
+          <option value="part_time">Part Time</option>
+          <option value="locum">Locum</option>
+          <option value="contract">Contract</option>
+        </select>
+      </div>
+      <div class="form-field"><label>Salary (₦, optional)</label><input type="number" step="0.01" name="salary"></div>
+      <div class="form-field full">
+        <label>Temporary Password</label>
+        <input type="text" name="password" placeholder="Leave blank to use default: changeme123">
+        <span class="hint">Staff member should change this on first login.</span>
+      </div>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button type="submit" class="btn btn-primary">Create Staff Account</button>
+    <a href="{{ url_for('hr.staff_list') }}" class="btn btn-secondary">Cancel</a>
+  </div>
+</form>
+{% endblock %}

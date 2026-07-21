@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}EMR — {{ patient.full_name }}{% endblock %}
+{% block content %}
+<div class="patient-header">
+  {% if patient.photo_path %}
+  <img src="{{ url_for('static', filename=patient.photo_path) }}" class="patient-photo">
+  {% else %}
+  <div class="patient-photo-placeholder">{{ patient.full_name[0] }}</div>
+  {% endif %}
+  <div style="flex:1;">
+    <h1 style="margin-bottom:2px;">{{ patient.full_name }} — Electronic Medical Record</h1>
+    <div class="text-muted mono text-sm">{{ patient.hospital_id }} · {{ patient.age if patient.age is not none else '—' }} yrs · {{ patient.gender or '—' }}</div>
+  </div>
+  {% if current_user.role in ['doctor','admin','super_admin'] %}
+  <a href="{{ url_for('doctor.consult', patient_id=patient.id) }}" class="btn btn-amber">Start New Consultation</a>
+  {% endif %}
+</div>
+
+{% if patient.allergies %}
+<div class="panel" style="border-color:var(--red-600); background:var(--red-100);">
+  <strong style="color:var(--red-600);">⚠ Allergies:</strong> {{ patient.allergies }}
+</div>
+{% endif %}
+
+<div class="form-grid">
+  <div class="panel">
+    <h2>Chronic Illnesses &amp; History</h2>
+    <p class="text-muted text-sm">{{ patient.chronic_illnesses or 'None recorded.' }}</p>
+  </div>
+  <div class="panel">
+    <h2>Contact &amp; Next of Kin</h2>
+    <p class="text-sm">{{ patient.phone or '—' }}<br>
+    <span class="text-muted">NOK: {{ patient.next_of_kin_name or '—' }} ({{ patient.next_of_kin_relationship or '—' }}) — {{ patient.next_of_kin_phone or '—' }}</span></p>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Consultation History</h2>
+  {% if encounters %}
+  <table>
+    <thead><tr><th>Date</th><th>Doctor</th><th>Symptoms</th><th>Diagnosis</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for enc in encounters %}
+      <tr>
+        <td class="text-sm">{{ enc.created_at.strftime('%d %b %Y, %H:%M') }}</td>
+        <td>{{ enc.doctor.full_name if enc.doctor else '—' }}</td>
+        <td class="text-muted text-sm">{{ enc.symptoms or '—' }}</td>
+        <td class="text-muted text-sm">{{ enc.diagnosis or 'Pending' }}</td>
+        <td><span class="badge badge-{{ enc.status }}">{{ enc.status|title }}</span></td>
+        <td><a href="{{ url_for('doctor.encounter_detail', encounter_id=enc.id) }}" class="btn btn-secondary btn-sm">Open</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><p>No consultations recorded.</p></div>
+  {% endif %}
+</div>
+
+<div class="form-grid">
+  <div class="panel">
+    <h2>Vital Signs History</h2>
+    {% if vitals %}
+    <table>
+      <thead><tr><th>Date</th><th>BP</th><th>Temp</th><th>Pulse</th><th>SpO2</th></tr></thead>
+      <tbody>
+      {% for v in vitals %}
+        <tr>
+          <td class="text-sm">{{ v.recorded_at.strftime('%d %b, %H:%M') }}</td>
+          <td>{{ v.blood_pressure or '—' }}</td>
+          <td>{{ v.temperature_c or '—' }}°C</td>
+          <td>{{ v.pulse_rate or '—' }}</td>
+          <td>{{ v.oxygen_saturation or '—' }}%</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state"><p>No vitals recorded.</p></div>
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <h2>Admission History</h2>
+    {% if admissions %}
+    <table>
+      <thead><tr><th>Ward</th><th>Admitted</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for adm in admissions %}
+        <tr>
+          <td>{{ adm.ward or '—' }}</td>
+          <td class="text-sm">{{ adm.admitted_at.strftime('%d %b %Y') }}</td>
+          <td><span class="badge badge-{{ adm.status }}">{{ adm.status|title }}</span></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state"><p>No admission history.</p></div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="form-grid">
+  <div class="panel">
+    <h2>Laboratory History</h2>
+    {% if lab_history %}
+    <table>
+      <thead><tr><th>Test</th><th>Status</th><th>Date</th></tr></thead>
+      <tbody>
+      {% for lab in lab_history %}
+        <tr>
+          <td>{{ lab.test_name }}</td>
+          <td><span class="badge badge-{{ lab.status }}">{{ lab.status.replace('_',' ')|title }}</span></td>
+          <td class="text-sm text-muted">{{ lab.requested_at.strftime('%d %b %Y') }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state"><p>No laboratory history.</p></div>
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <h2>Prescription History</h2>
+    {% if prescription_history %}
+    <table>
+      <thead><tr><th>Drug</th><th>Status</th><th>Date</th></tr></thead>
+      <tbody>
+      {% for rx in prescription_history %}
+        <tr>
+          <td>{{ rx.drug_name }}</td>
+          <td><span class="badge badge-{{ rx.status }}">{{ rx.status.replace('_',' ')|title }}</span></td>
+          <td class="text-sm text-muted">{{ rx.prescribed_at.strftime('%d %b %Y') }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state"><p>No prescription history.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

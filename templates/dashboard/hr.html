@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}HR Dashboard{% endblock %}
+{% block content %}
+<div class="section-title">
+  <h1>HR Dashboard</h1>
+  <a href="{{ url_for('hr.create_staff') }}" class="btn btn-primary">Add Staff Member</a>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-value">{{ total_staff }}</div><div class="stat-label">Total Active Staff</div></div>
+  <div class="stat-card"><div class="stat-value">{{ on_duty_today }}</div><div class="stat-label">On Duty Today</div></div>
+  <div class="stat-card {% if pending_leave %}alert{% endif %}"><div class="stat-value">{{ pending_leave|length }}</div><div class="stat-label">Pending Leave Requests</div></div>
+</div>
+
+<div class="panel">
+  <div class="panel-header"><h2>Pending Leave Requests</h2><a href="{{ url_for('hr.leave_list') }}" class="text-sm">View all →</a></div>
+  {% if pending_leave %}
+  <table>
+    <thead><tr><th>Staff</th><th>Type</th><th>Dates</th><th></th></tr></thead>
+    <tbody>
+    {% for leave in pending_leave %}
+      <tr>
+        <td>{{ leave.employee.user.full_name }}</td>
+        <td class="text-muted">{{ leave.leave_type|title }}</td>
+        <td class="text-muted">{{ leave.start_date.strftime('%d %b') }} – {{ leave.end_date.strftime('%d %b') }}</td>
+        <td>
+          <form method="POST" action="{{ url_for('hr.decide_leave', leave_id=leave.id) }}" style="display:inline;">
+            <input type="hidden" name="decision" value="approve">
+            <button class="btn btn-primary btn-sm" type="submit">Approve</button>
+          </form>
+          <form method="POST" action="{{ url_for('hr.decide_leave', leave_id=leave.id) }}" style="display:inline;">
+            <input type="hidden" name="decision" value="reject">
+            <button class="btn btn-secondary btn-sm" type="submit">Reject</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><p>No pending leave requests.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

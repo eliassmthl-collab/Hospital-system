@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Medication Schedule{% endblock %}
+{% block content %}
+<h1>Medication Schedule</h1>
+<p class="text-muted" style="margin-top:-12px; margin-bottom:24px;">Medications dispensed by Pharmacy and awaiting administration.</p>
+
+<div class="panel">
+  {% if prescriptions %}
+  <table>
+    <thead><tr><th>Patient</th><th>Drug</th><th>Dosage</th><th>Frequency</th><th>Dispensed</th><th></th></tr></thead>
+    <tbody>
+    {% for rx in prescriptions %}
+      <tr>
+        <td>{{ rx.patient.full_name }}</td>
+        <td>{{ rx.drug_name }}</td>
+        <td class="text-muted">{{ rx.dosage or '—' }}</td>
+        <td class="text-muted">{{ rx.frequency or '—' }}</td>
+        <td class="text-muted text-sm">{{ rx.dispensed_at.strftime('%d %b, %H:%M') if rx.dispensed_at else '—' }}</td>
+        <td>
+          <form method="POST" action="{{ url_for('nurse.administer_medication', prescription_id=rx.id) }}">
+            <button type="submit" class="btn btn-primary btn-sm">Mark Administered</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><p>No dispensed medications pending administration.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

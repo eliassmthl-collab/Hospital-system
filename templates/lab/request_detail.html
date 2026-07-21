@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{{ lab_request.test_name }} — {{ lab_request.patient.full_name }}{% endblock %}
+{% block content %}
+<div class="section-title">
+  <div>
+    <h1 style="margin-bottom:2px;">{{ lab_request.test_name }}</h1>
+    <span class="text-muted">{{ lab_request.patient.full_name }} · <span class="mono text-sm">{{ lab_request.patient.hospital_id }}</span></span>
+  </div>
+  <span class="badge badge-{{ lab_request.status }}">{{ lab_request.status.replace('_',' ')|title }}</span>
+</div>
+
+<div class="form-grid">
+  <div class="panel">
+    <h2>Request Details</h2>
+    <table>
+      <tbody>
+        <tr><td class="text-muted">Priority</td><td><span class="badge badge-{{ lab_request.priority }}">{{ lab_request.priority|title }}</span></td></tr>
+        <tr><td class="text-muted">Requested By</td><td>{{ lab_request.requested_by.full_name if lab_request.requested_by else '—' }}</td></tr>
+        <tr><td class="text-muted">Requested At</td><td>{{ lab_request.requested_at.strftime('%d %b %Y, %H:%M') }}</td></tr>
+        <tr><td class="text-muted">Assigned To</td><td>{{ lab_request.assigned_to.full_name if lab_request.assigned_to else 'Unassigned' }}</td></tr>
+      </tbody>
+    </table>
+
+    {% if lab_request.status == 'pending' %}
+    <form method="POST" action="{{ url_for('lab.assign', request_id=lab_request.id) }}" style="margin-top:14px;">
+      <div class="form-field">
+        <label>Assign Laboratory Scientist</label>
+        <select name="assigned_to_id">
+          <option value="">Assign to myself</option>
+          {% for scientist in lab_scientists %}
+          <option value="{{ scientist.id }}">{{ scientist.full_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Assign &amp; Start</button>
+    </form>
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <h2>Result</h2>
+    {% if lab_request.status == 'completed' %}
+    <p class="text-sm">{{ lab_request.result_text or 'No text result recorded.' }}</p>
+    {% if lab_request.result_file_path %}
+    <a href="{{ url_for('static', filename=lab_request.result_file_path) }}" target="_blank" class="btn btn-secondary btn-sm">View Attached Report</a>
+    {% endif %}
+    <p class="text-muted text-sm" style="margin-top:12px;">Completed {{ lab_request.completed_at.strftime('%d %b %Y, %H:%M') }}</p>
+    {% elif lab_request.status == 'in_progress' %}
+    <form method="POST" action="{{ url_for('lab.complete', request_id=lab_request.id) }}" enctype="multipart/form-data">
+      <div class="form-field">
+        <label>Result (Text)</label>
+        <textarea name="result_text" rows="5" placeholder="Enter test result summary…"></textarea>
+      </div>
+      <div class="form-field">
+        <label>Attach PDF Report</label>
+        <input type="file" name="result_file" accept="application/pdf,image/*">
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Mark Completed &amp; Notify Doctor</button>
+    </form>
+    {% else %}
+    <p class="text-muted text-sm">Assign a laboratory scientist to begin processing this test.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

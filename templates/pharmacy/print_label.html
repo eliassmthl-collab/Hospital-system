@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Dispensing Label</title>
+<style>
+  body { font-family: 'IBM Plex Sans', sans-serif; margin: 0; padding: 20px; background: #f0f0f0; }
+  .label { width: 320px; background: white; border: 2px dashed #0F4C4C; border-radius: 8px; padding: 16px; margin: auto; }
+  .label h3 { color: #0F4C4C; margin: 0 0 8px 0; }
+  .label .drug { font-size: 1.2rem; font-weight: bold; margin-bottom: 6px; }
+  .label table { width: 100%; font-size: 0.82rem; }
+  .label td { padding: 2px 0; }
+  .label td.label-col { color: #777; width: 40%; }
+  @media print { body { background: white; } }
+</style>
+</head>
+<body onload="window.print()">
+<div class="label">
+  <h3>MediCore Hospital — Pharmacy</h3>
+  <div class="drug">{{ prescription.drug_name }}</div>
+  <table>
+    <tr><td class="label-col">Patient</td><td>{{ prescription.patient.full_name }}</td></tr>
+    <tr><td class="label-col">Hospital ID</td><td class="mono">{{ prescription.patient.hospital_id }}</td></tr>
+    <tr><td class="label-col">Dosage</td><td>{{ prescription.dosage or '—' }}</td></tr>
+    <tr><td class="label-col">Frequency</td><td>{{ prescription.frequency or '—' }}</td></tr>
+    <tr><td class="label-col">Duration</td><td>{{ prescription.duration or '—' }}</td></tr>
+    <tr><td class="label-col">Quantity</td><td>{{ prescription.quantity or '—' }}</td></tr>
+    <tr><td class="label-col">Dispensed</td><td>{{ prescription.dispensed_at.strftime('%d %b %Y') if prescription.dispensed_at else '—' }}</td></tr>
+  </table>
+</div>
+</body>
+</html>

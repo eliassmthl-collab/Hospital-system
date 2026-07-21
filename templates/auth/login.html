@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Log In — MediCore HMS{% endblock %}
+{% block auth_content %}
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <span class="brand-mark" style="background:var(--amber-600)">M</span>
+      <span class="brand-name">MediCore</span>
+    </div>
+    <p class="auth-tagline">Hospital Management System — internal staff access</p>
+
+    <form method="POST">
+      <div class="form-field">
+        <label for="email">Email address</label>
+        <input type="email" id="email" name="email" required autofocus placeholder="you@hospital.ng">
+      </div>
+      <div class="form-field">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required placeholder="••••••••">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:11px;">Log In</button>
+    </form>
+
+    <div class="auth-footer">
+      <a href="{{ url_for('auth.forgot_password') }}">Forgot your password?</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

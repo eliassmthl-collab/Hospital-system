@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Nurse Dashboard{% endblock %}
+{% block content %}
+<div class="section-title">
+  <h1>Nurse Dashboard</h1>
+  <a href="{{ url_for('nurse.medication_schedule') }}" class="btn btn-primary">Medication Schedule</a>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-value">{{ admitted|length }}</div><div class="stat-label">Ward Patients</div></div>
+</div>
+
+<div class="panel">
+  <div class="panel-header"><h2>Admitted / Ward Patients</h2><a href="{{ url_for('reception.patient_list') }}" class="text-sm">Search patients →</a></div>
+  {% if admitted %}
+  <table>
+    <thead><tr><th>Patient</th><th>Ward</th><th>Reason</th><th>Admitted</th><th></th></tr></thead>
+    <tbody>
+    {% for adm in admitted %}
+      <tr>
+        <td>{{ adm.patient.full_name }}</td>
+        <td>{{ adm.ward or '—' }}</td>
+        <td class="text-muted">{{ adm.reason or '—' }}</td>
+        <td class="text-muted text-sm">{{ adm.admitted_at.strftime('%d %b, %H:%M') }}</td>
+        <td>
+          <a href="{{ url_for('nurse.record_vitals', patient_id=adm.patient_id) }}" class="btn btn-secondary btn-sm">Record Vitals</a>
+          <a href="{{ url_for('nurse.nursing_notes', patient_id=adm.patient_id) }}" class="btn btn-secondary btn-sm">Notes</a>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><p>No patients currently admitted.</p></div>
+  {% endif %}
+</div>
+
+<div class="panel">
+  <h2>Recently Recorded Vitals</h2>
+  {% if recent_vitals %}
+  <table>
+    <thead><tr><th>Patient</th><th>BP</th><th>Temp</th><th>Pulse</th><th>SpO2</th><th>Time</th></tr></thead>
+    <tbody>
+    {% for v in recent_vitals %}
+      <tr>
+        <td>{{ v.patient.full_name }}</td>
+        <td>{{ v.blood_pressure or '—' }}</td>
+        <td>{{ v.temperature_c or '—' }}°C</td>
+        <td>{{ v.pulse_rate or '—' }} bpm</td>
+        <td>{{ v.oxygen_saturation or '—' }}%</td>
+        <td class="text-muted text-sm">{{ v.recorded_at.strftime('%H:%M') }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><p>No vitals recorded yet today.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

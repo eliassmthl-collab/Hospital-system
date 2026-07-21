@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Bills{% endblock %}
+{% block content %}
+<div class="section-title">
+  <h1>Bills</h1>
+  <a href="{{ url_for('billing.create_bill') }}" class="btn btn-primary">Generate Bill</a>
+</div>
+
+<div class="panel">
+  <div style="margin-bottom:16px; display:flex; gap:8px;">
+    <a href="{{ url_for('billing.bill_list', status='all') }}" class="btn btn-{{ 'primary' if status_filter=='all' else 'secondary' }} btn-sm">All</a>
+    <a href="{{ url_for('billing.bill_list', status='unpaid') }}" class="btn btn-{{ 'primary' if status_filter=='unpaid' else 'secondary' }} btn-sm">Unpaid</a>
+    <a href="{{ url_for('billing.bill_list', status='partial') }}" class="btn btn-{{ 'primary' if status_filter=='partial' else 'secondary' }} btn-sm">Partial</a>
+    <a href="{{ url_for('billing.bill_list', status='paid') }}" class="btn btn-{{ 'primary' if status_filter=='paid' else 'secondary' }} btn-sm">Paid</a>
+  </div>
+
+  {% if bills %}
+  <table>
+    <thead><tr><th>Invoice</th><th>Patient</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for bill in bills %}
+      <tr>
+        <td class="mono">{{ bill.invoice_number }}</td>
+        <td>{{ bill.patient.full_name }}</td>
+        <td>₦{{ "{:,.2f}".format(bill.total_amount) }}</td>
+        <td>₦{{ "{:,.2f}".format(bill.amount_paid) }}</td>
+        <td>₦{{ "{:,.2f}".format(bill.balance) }}</td>
+        <td><span class="badge badge-{{ bill.status }}">{{ bill.status|title }}</span></td>
+        <td><a href="{{ url_for('billing.bill_detail', bill_id=bill.id) }}" class="btn btn-secondary btn-sm">Open</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><p>No bills in this category.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

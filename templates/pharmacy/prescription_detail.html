@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ prescription.drug_name }} — {{ prescription.patient.full_name }}{% endblock %}
+{% block content %}
+<div class="section-title">
+  <div>
+    <h1 style="margin-bottom:2px;">{{ prescription.drug_name }}</h1>
+    <span class="text-muted">{{ prescription.patient.full_name }} · <span class="mono text-sm">{{ prescription.patient.hospital_id }}</span></span>
+  </div>
+  <span class="badge badge-{{ prescription.status }}">{{ prescription.status.replace('_',' ')|title }}</span>
+</div>
+
+<div class="form-grid">
+  <div class="panel">
+    <h2>Prescription Details</h2>
+    <table>
+      <tbody>
+        <tr><td class="text-muted">Dosage</td><td>{{ prescription.dosage or '—' }}</td></tr>
+        <tr><td class="text-muted">Frequency</td><td>{{ prescription.frequency or '—' }}</td></tr>
+        <tr><td class="text-muted">Duration</td><td>{{ prescription.duration or '—' }}</td></tr>
+        <tr><td class="text-muted">Quantity</td><td>{{ prescription.quantity or '—' }}</td></tr>
+        <tr><td class="text-muted">Prescribed By</td><td>{{ prescription.prescribed_by.full_name if prescription.prescribed_by else '—' }}</td></tr>
+        <tr><td class="text-muted">Prescribed At</td><td>{{ prescription.prescribed_at.strftime('%d %b %Y, %H:%M') }}</td></tr>
+      </tbody>
+    </table>
+    {% if prescription.patient.allergies %}
+    <div style="margin-top:14px; padding:10px 14px; background:var(--red-100); border-radius:6px;">
+      <strong style="color:var(--red-600);">⚠ Patient Allergies:</strong> <span class="text-sm">{{ prescription.patient.allergies }}</span>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <h2>Dispense Medication</h2>
+    {% if prescription.status == 'pending' or prescription.status == 'out_of_stock' %}
+      {% if matching_item %}
+      <p class="text-sm">Matched inventory item: <strong>{{ matching_item.name }}</strong> — {{ matching_item.quantity_in_stock }} {{ matching_item.unit or 'units' }} in stock.</p>
+      {% else %}
+      <p class="text-sm text-muted">No matching inventory item found automatically. You can still dispense and record quantity manually.</p>
+      {% endif %}
+      <form method="POST" action="{{ url_for('pharmacy.dispense', prescription_id=prescription.id) }}">
+        {% if matching_item %}
+        <input type="hidden" name="item_id" value="{{ matching_item.id }}">
+        {% endif %}
+        <div class="form-field">
+          <label>Quantity to Dispense</label>
+          <input type="number" name="quantity_dispensed" value="{{ prescription.quantity or 1 }}" min="1" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Confirm &amp; Dispense</button>
+      </form>
+    {% else %}
+      <p class="text-sm">Dispensed by {{ prescription.dispensed_by.full_name if prescription.dispensed_by else '—' }} on {{ prescription.dispensed_at.strftime('%d %b %Y, %H:%M') if prescription.dispensed_at else '—' }}.</p>
+      <a href="{{ url_for('pharmacy.print_label', prescription_id=prescription.id) }}" target="_blank" class="btn btn-secondary btn-sm">Print Dispensing Label</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

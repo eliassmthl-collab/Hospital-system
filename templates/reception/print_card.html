@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Patient Card — {{ patient.hospital_id }}</title>
+<style>
+  body { font-family: 'IBM Plex Sans', sans-serif; margin: 0; padding: 20px; background: #f0f0f0; }
+  .card { width: 340px; background: white; border-radius: 12px; padding: 20px; border: 2px solid #0F4C4C; margin: auto; }
+  .card h2 { color: #0F4C4C; margin: 0 0 4px 0; font-size: 1.1rem; }
+  .card .id { font-family: monospace; font-weight: bold; color: #C17F3E; font-size: 1.1rem; margin-bottom: 12px; }
+  .card table { width: 100%; font-size: 0.85rem; border-collapse: collapse; }
+  .card td { padding: 4px 0; }
+  .card td.label { color: #777; width: 40%; }
+  @media print { body { background: white; } }
+</style>
+</head>
+<body onload="window.print()">
+<div class="card">
+  <h2>MediCore Hospital</h2>
+  <div class="id">{{ patient.hospital_id }}</div>
+  <table>
+    <tr><td class="label">Name</td><td>{{ patient.full_name }}</td></tr>
+    <tr><td class="label">Age / Gender</td><td>{{ patient.age if patient.age is not none else '—' }} / {{ patient.gender or '—' }}</td></tr>
+    <tr><td class="label">Phone</td><td>{{ patient.phone or '—' }}</td></tr>
+    <tr><td class="label">Blood Group</td><td>{{ patient.blood_group or '—' }}</td></tr>
+    <tr><td class="label">Registered</td><td>{{ patient.registered_at.strftime('%d %b %Y') }}</td></tr>
+  </table>
+</div>
+</body>
+</html>

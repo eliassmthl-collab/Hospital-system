@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Queue Management{% endblock %}
+{% block content %}
+<div class="section-title">
+  <h1>Queue Management</h1>
+  <a href="{{ url_for('reception.schedule_appointment') }}" class="btn btn-primary">Schedule Appointment</a>
+</div>
+
+<div class="panel">
+  {% if appointments %}
+  <table>
+    <thead><tr><th>Time</th><th>Patient</th><th>Doctor</th><th>Reason</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for appt in appointments %}
+      <tr>
+        <td>{{ appt.scheduled_at.strftime('%H:%M') }}</td>
+        <td><a href="{{ url_for('reception.patient_card', patient_id=appt.patient_id) }}">{{ appt.patient.full_name }}</a></td>
+        <td class="text-muted">{{ appt.doctor.full_name if appt.doctor else 'Unassigned' }}</td>
+        <td class="text-muted">{{ appt.reason or '—' }}</td>
+        <td><span class="badge badge-{{ appt.status }}">{{ appt.status.replace('_',' ')|title }}</span></td>
+        <td>
+          {% if appt.status == 'scheduled' %}
+          <form method="POST" action="{{ url_for('reception.check_in', appt_id=appt.id) }}">
+            <button type="submit" class="btn btn-primary btn-sm">Check In</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><p>No appointments in today's queue.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

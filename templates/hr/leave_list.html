@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Leave Requests{% endblock %}
+{% block content %}
+<h1>Leave Requests</h1>
+
+<div class="panel">
+  {% if requests %}
+  <table>
+    <thead><tr><th>Staff</th><th>Type</th><th>Dates</th><th>Reason</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for leave in requests %}
+      <tr>
+        <td>{{ leave.employee.user.full_name }}</td>
+        <td class="text-muted">{{ leave.leave_type|title }}</td>
+        <td class="text-muted">{{ leave.start_date.strftime('%d %b') }} – {{ leave.end_date.strftime('%d %b %Y') }}</td>
+        <td class="text-muted text-sm">{{ leave.reason or '—' }}</td>
+        <td><span class="badge badge-{{ leave.status }}">{{ leave.status|title }}</span></td>
+        <td>
+          {% if leave.status == 'pending' %}
+          <form method="POST" action="{{ url_for('hr.decide_leave', leave_id=leave.id) }}" style="display:inline;">
+            <input type="hidden" name="decision" value="approve">
+            <button class="btn btn-primary btn-sm" type="submit">Approve</button>
+          </form>
+          <form method="POST" action="{{ url_for('hr.decide_leave', leave_id=leave.id) }}" style="display:inline;">
+            <input type="hidden" name="decision" value="reject">
+            <button class="btn btn-secondary btn-sm" type="submit">Reject</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><p>No leave requests.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

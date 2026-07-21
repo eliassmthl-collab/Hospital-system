@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Reception Dashboard{% endblock %}
+{% block content %}
+<div class="section-title">
+  <h1>Reception Dashboard</h1>
+  <div class="btn-row">
+    <a href="{{ url_for('reception.register_patient') }}" class="btn btn-primary">Register New Patient</a>
+    <a href="{{ url_for('reception.schedule_appointment') }}" class="btn btn-secondary">Schedule Appointment</a>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-value">{{ registered_today }}</div><div class="stat-label">Patients Registered Today</div></div>
+  <div class="stat-card"><div class="stat-value">{{ appointments|length }}</div><div class="stat-label">Today's Appointments</div></div>
+  <div class="stat-card"><div class="stat-value">{{ waiting }}</div><div class="stat-label">Patients Waiting</div></div>
+</div>
+
+<div class="panel">
+  <div class="panel-header"><h2>Today's Appointments</h2><a href="{{ url_for('reception.queue') }}" class="text-sm">View queue →</a></div>
+  {% if appointments %}
+  <table>
+    <thead><tr><th>Time</th><th>Patient</th><th>Doctor</th><th>Reason</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for appt in appointments %}
+      <tr>
+        <td>{{ appt.scheduled_at.strftime('%H:%M') }}</td>
+        <td><a href="{{ url_for('reception.patient_card', patient_id=appt.patient_id) }}">{{ appt.patient.full_name }}</a></td>
+        <td>{{ appt.doctor.full_name if appt.doctor else '—' }}</td>
+        <td class="text-muted">{{ appt.reason or '—' }}</td>
+        <td><span class="badge badge-{{ appt.status }}">{{ appt.status.replace('_',' ')|title }}</span></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><p>No appointments scheduled for today yet.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

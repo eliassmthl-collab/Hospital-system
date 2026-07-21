@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Request Leave{% endblock %}
+{% block content %}
+<h1>Request Leave</h1>
+<form method="POST">
+  <div class="panel" style="max-width:500px;">
+    <div class="form-field">
+      <label>Leave Type</label>
+      <select name="leave_type">
+        <option value="annual">Annual</option>
+        <option value="sick">Sick</option>
+        <option value="maternity">Maternity</option>
+        <option value="paternity">Paternity</option>
+        <option value="unpaid">Unpaid</option>
+      </select>
+    </div>
+    <div class="form-grid">
+      <div class="form-field"><label>Start Date</label><input type="date" name="start_date" required></div>
+      <div class="form-field"><label>End Date</label><input type="date" name="end_date" required></div>
+    </div>
+    <div class="form-field"><label>Reason</label><textarea name="reason" rows="3"></textarea></div>
+  </div>
+  <div class="btn-row">
+    <button type="submit" class="btn btn-primary">Submit Request</button>
+  </div>
+</form>
+{% endblock %}

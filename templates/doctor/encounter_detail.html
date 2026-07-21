@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}Consultation — {{ encounter.patient.full_name }}{% endblock %}
+{% block content %}
+<div class="section-title">
+  <div>
+    <h1 style="margin-bottom:2px;">Consultation — {{ encounter.patient.full_name }}</h1>
+    <span class="text-muted mono text-sm">{{ encounter.patient.hospital_id }}</span>
+    {% if encounter.is_emergency %}<span class="badge badge-emergency">Emergency</span>{% endif %}
+    <span class="badge badge-{{ encounter.status }}">{{ encounter.status|title }}</span>
+  </div>
+  <div class="btn-row">
+    <a href="{{ url_for('doctor.emr', patient_id=encounter.patient_id) }}" class="btn btn-secondary">Full EMR</a>
+    {% if encounter.status == 'open' %}
+    <form method="POST" action="{{ url_for('doctor.close_encounter', encounter_id=encounter.id) }}" onsubmit="return confirm('Close this consultation?');">
+      <button type="submit" class="btn btn-primary">Close Consultation</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+{% if encounter.patient.allergies %}
+<div class="panel" style="border-color:var(--red-600); background:var(--red-100); padding:14px 18px;">
+  <strong style="color:var(--red-600);">⚠ Allergies:</strong> {{ encounter.patient.allergies }}
+</div>
+{% endif %}
+
+<div class="form-grid">
+  <div class="panel">
+    <h2>Symptoms</h2>
+    <p class="text-sm">{{ encounter.symptoms or 'Not recorded.' }}</p>
+  </div>
+  <div class="panel">
+    <h2>Diagnosis &amp; Clinical Notes</h2>
+    <form method="POST" action="{{ url_for('doctor.update_encounter', encounter_id=encounter.id) }}">
+      <div class="form-field">
+        <label>Diagnosis</label>
+        <input type="text" name="diagnosis" value="{{ encounter.diagnosis or '' }}" placeholder="e.g. Malaria, Typhoid…">
+      </div>
+      <div class="form-field">
+        <label>Clinical Notes</label>
+        <textarea name="clinical_notes" rows="4">{{ encounter.clinical_notes or '' }}</textarea>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Save Notes</button>
+    </form>
+  </div>
+</div>
+
+<div class="form-grid">
+  <div class="panel">
+    <h2>Request Laboratory Test</h2>
+    <form method="POST" action="{{ url_for('doctor.request_lab', encounter_id=encounter.id) }}">
+      <div class="form-field">
+        <label>Test Name</label>
+        <input type="text" name="test_name" placeholder="e.g. Full Blood Count, Malaria Parasite Test" required>
+      </div>
+      <div class="form-field">
+        <label>Priority</label>
+        <select name="priority">
+          <option value="routine">Routine</option>
+          <option value="urgent">Urgent</option>
+          <option value="emergency">Emergency</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Send to Laboratory</button>
+    </form>
+
+    {% if encounter.lab_requests.all() %}
+    <table style="margin-top:14px;">
+      <tbody>
+      {% for lr in encounter.lab_requests %}
+        <tr><td>{{ lr.test_name }}</td><td><span class="badge badge-{{ lr.status }}">{{ lr.status.replace('_',' ')|title }}</span></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <h2>Write Prescription</h2>
+    <form method="POST" action="{{ url_for('doctor.prescribe', encounter_id=encounter.id) }}">
+      <div class="form-grid single">
+        <div class="form-field"><label>Drug Name</label><input type="text" name="drug_name" required></div>
+      </div>
+      <div class="form-grid">
+        <div class="form-field"><label>Dosage</label><input type="text" name="dosage" placeholder="500mg"></div>
+        <div class="form-field"><label>Frequency</label><input type="text" name="frequency" placeholder="Twice daily"></div>
+        <div class="form-field"><label>Duration</label><input type="text" name="duration" placeholder="5 days"></div>
+        <div class="form-field"><label>Quantity</label><input type="number" name="quantity" min="1"></div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Send to Pharmacy</button>
+    </form>
+
+    {% if encounter.prescriptions.all() %}
+    <table style="margin-top:14px;">
+      <tbody>
+      {% for rx in encounter.prescriptions %}
+        <tr><td>{{ rx.drug_name }}</td><td><span class="badge badge-{{ rx.status }}">{{ rx.status.replace('_',' ')|title }}</span></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </div>
+</div>
+
+<div class="form-grid">
+  <div class="panel">
+    <h2>Admission</h2>
+    <form method="POST" action="{{ url_for('doctor.recommend_admission', encounter_id=encounter.id) }}">
+      <div class="form-field"><label>Ward</label><input type="text" name="ward" placeholder="Male Ward, Female Ward, ICU…"></div>
+      <div class="form-field"><label>Reason</label><textarea name="reason" rows="2"></textarea></div>
+      <button type="submit" class="btn btn-amber btn-sm">Recommend Admission</button>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2>Referral</h2>
+    <form method="POST" action="{{ url_for('doctor.refer', encounter_id=encounter.id) }}">
+      <div class="form-field">
+        <label>Refer to Doctor</label>
+        <select name="referred_to_id">
+          <option value="">Select doctor…</option>
+          {% for d in doctors %}
+          {% if d.id != current_user.id %}
+          <option value="{{ d.id }}">Dr. {{ d.full_name }}{% if d.specialty %} ({{ d.specialty }}){% endif %}</option>
+          {% endif %}
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-secondary btn-sm">Refer Patient</button>
+    </form>
+    {% if encounter.referred_to %}
+    <p class="text-sm text-muted" style="margin-top:8px;">Currently referred to Dr. {{ encounter.referred_to.full_name }}</p>
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <h2>Follow-Up</h2>
+    <form method="POST" action="{{ url_for('doctor.schedule_follow_up', encounter_id=encounter.id) }}">
+      <div class="form-field"><label>Follow-Up Date</label><input type="date" name="follow_up_date"></div>
+      <button type="submit" class="btn btn-secondary btn-sm">Schedule Follow-Up</button>
+    </form>
+    {% if encounter.follow_up_date %}
+    <p class="text-sm text-muted" style="margin-top:8px;">Scheduled for {{ encounter.follow_up_date.strftime('%d %b %Y') }}</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}{{ patient.full_name }}{% endblock %}
+{% block content %}
+<div class="patient-header">
+  {% if patient.photo_path %}
+  <img src="{{ url_for('static', filename=patient.photo_path) }}" class="patient-photo">
+  {% else %}
+  <div class="patient-photo-placeholder">{{ patient.full_name[0] }}</div>
+  {% endif %}
+  <div style="flex:1;">
+    <h1 style="margin-bottom:2px;">{{ patient.full_name }}</h1>
+    <div class="text-muted mono text-sm">{{ patient.hospital_id }}</div>
+  </div>
+  <div class="btn-row">
+    {% if current_user.role in ['receptionist','admin','super_admin'] %}
+    <a href="{{ url_for('reception.edit_patient', patient_id=patient.id) }}" class="btn btn-secondary">Edit</a>
+    <a href="{{ url_for('reception.print_card', patient_id=patient.id) }}" class="btn btn-secondary" target="_blank">Print Card</a>
+    <a href="{{ url_for('reception.schedule_appointment', patient_id=patient.id) }}" class="btn btn-primary">Schedule Appointment</a>
+    {% endif %}
+    {% if current_user.role in ['doctor','admin','super_admin'] %}
+    <a href="{{ url_for('doctor.emr', patient_id=patient.id) }}" class="btn btn-primary">View Full EMR</a>
+    <a href="{{ url_for('doctor.consult', patient_id=patient.id) }}" class="btn btn-amber">Start Consultation</a>
+    {% endif %}
+    {% if current_user.role in ['nurse'] %}
+    <a href="{{ url_for('nurse.record_vitals', patient_id=patient.id) }}" class="btn btn-primary">Record Vitals</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="form-grid">
+  <div class="panel">
+    <h2>Personal Information</h2>
+    <table>
+      <tbody>
+        <tr><td class="text-muted">Age / Gender</td><td>{{ patient.age if patient.age is not none else '—' }} / {{ patient.gender or '—' }}</td></tr>
+        <tr><td class="text-muted">Phone</td><td>{{ patient.phone or '—' }}</td></tr>
+        <tr><td class="text-muted">Email</td><td>{{ patient.email or '—' }}</td></tr>
+        <tr><td class="text-muted">Address</td><td>{{ patient.address or '—' }}</td></tr>
+        <tr><td class="text-muted">Blood Group</td><td>{{ patient.blood_group or '—' }}</td></tr>
+        <tr><td class="text-muted">Genotype</td><td>{{ patient.genotype or '—' }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="panel">
+    <h2>Next of Kin &amp; Alerts</h2>
+    <table>
+      <tbody>
+        <tr><td class="text-muted">Next of Kin</td><td>{{ patient.next_of_kin_name or '—' }} {% if patient.next_of_kin_relationship %}({{ patient.next_of_kin_relationship }}){% endif %}</td></tr>
+        <tr><td class="text-muted">NOK Phone</td><td>{{ patient.next_of_kin_phone or '—' }}</td></tr>
+        <tr><td class="text-muted">Allergies</td><td>{% if patient.allergies %}<span class="badge badge-emergency">{{ patient.allergies }}</span>{% else %}None recorded{% endif %}</td></tr>
+        <tr><td class="text-muted">Chronic Illnesses</td><td>{{ patient.chronic_illnesses or 'None recorded' }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Recent Visit History</h2>
+  {% if patient.encounters.limit(5).all() %}
+  <table>
+    <thead><tr><th>Date</th><th>Doctor</th><th>Diagnosis</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for enc in patient.encounters.limit(5).all() %}
+      <tr>
+        <td class="text-sm">{{ enc.created_at.strftime('%d %b %Y') }}</td>
+        <td>{{ enc.doctor.full_name if enc.doctor else '—' }}</td>
+        <td class="text-muted">{{ enc.diagnosis or 'Pending' }}</td>
+        <td><span class="badge badge-{{ enc.status }}">{{ enc.status|title }}</span></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><p>No previous visits.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

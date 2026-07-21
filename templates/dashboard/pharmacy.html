@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Pharmacy Dashboard{% endblock %}
+{% block content %}
+<h1>Pharmacy Dashboard</h1>
+
+<div class="stat-grid">
+  <div class="stat-card {% if pending %}alert{% endif %}"><div class="stat-value">{{ pending|length }}</div><div class="stat-label">Pending Prescriptions</div></div>
+  <div class="stat-card {% if low_stock %}danger{% endif %}"><div class="stat-value">{{ low_stock|length }}</div><div class="stat-label">Low Stock Drugs</div></div>
+  <div class="stat-card {% if expiring %}alert{% endif %}"><div class="stat-value">{{ expiring|length }}</div><div class="stat-label">Expiring Soon</div></div>
+</div>
+
+<div class="panel">
+  <div class="panel-header"><h2>Pending Prescriptions</h2><a href="{{ url_for('pharmacy.prescription_list', status='all') }}" class="text-sm">View all →</a></div>
+  {% if pending %}
+  <table>
+    <thead><tr><th>Patient</th><th>Drug</th><th>Dosage</th><th>Prescribed By</th><th></th></tr></thead>
+    <tbody>
+    {% for rx in pending %}
+      <tr>
+        <td>{{ rx.patient.full_name }}</td>
+        <td>{{ rx.drug_name }}</td>
+        <td class="text-muted">{{ rx.dosage or '—' }} {{ rx.frequency or '' }}</td>
+        <td class="text-muted">{{ rx.prescribed_by.full_name if rx.prescribed_by else '—' }}</td>
+        <td><a href="{{ url_for('pharmacy.prescription_detail', prescription_id=rx.id) }}" class="btn btn-primary btn-sm">Process</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><p>No pending prescriptions. New prescriptions from doctors appear here automatically.</p></div>
+  {% endif %}
+</div>
+
+{% if low_stock %}
+<div class="panel">
+  <h2>Low Stock Drugs</h2>
+  <table>
+    <tbody>
+    {% for item in low_stock %}
+      <tr><td>{{ item.name }}</td><td class="text-muted">{{ item.quantity_in_stock }} {{ item.unit or 'units' }} left</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

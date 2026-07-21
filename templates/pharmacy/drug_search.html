@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Drug Inventory{% endblock %}
+{% block content %}
+<div class="section-title">
+  <h1>Drug Inventory</h1>
+  {% if current_user.role in ['inventory_officer','admin','super_admin'] %}
+  <a href="{{ url_for('inventory.create_item') }}" class="btn btn-primary">Add Item</a>
+  {% endif %}
+</div>
+
+<div class="panel">
+  <form method="GET" style="margin-bottom:16px; display:flex; gap:10px;">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search drugs by name…" style="flex:1;">
+    <button type="submit" class="btn btn-secondary">Search</button>
+  </form>
+
+  {% if items %}
+  <table>
+    <thead><tr><th>Drug</th><th>Stock</th><th>Batch</th><th>Expiry</th><th>Price</th></tr></thead>
+    <tbody>
+    {% for item in items %}
+      <tr>
+        <td>{{ item.name }}</td>
+        <td>{{ item.quantity_in_stock }} {{ item.unit or '' }} {% if item.is_low_stock %}<span class="badge badge-out_of_stock">Low</span>{% endif %}</td>
+        <td class="text-muted">{{ item.batch_number or '—' }}</td>
+        <td class="text-muted">{{ item.expiry_date.strftime('%d %b %Y') if item.expiry_date else '—' }} {% if item.is_expiring_soon %}<span class="badge badge-pending">Soon</span>{% endif %}</td>
+        <td>₦{{ "{:,.2f}".format(item.unit_price) if item.unit_price else '—' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><p>No drugs found{% if query %} matching "{{ query }}"{% endif %}.</p></div>
+  {% endif %}
+</div>
+{% endblock %}
